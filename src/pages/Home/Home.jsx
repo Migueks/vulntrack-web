@@ -51,6 +51,10 @@ function Home() {
             </span>
 
             <Link to="/login" className={styles.headerLoginLink}>
+              {t("home.tryDemo")}
+            </Link>
+
+            <Link to="/login" className={styles.headerLoginLink}>
               {t("home.login")}
             </Link>
 

@@ -59,7 +59,8 @@
     "description": "Centralize your assets, track vulnerabilities, manage security findings and turn risk data into actionable intelligence."
   },
   "home": {
-    "login": "Sign in"
+    "login": "Sign in",
+    "tryDemo": "Try demo"
   },
   "modules": {
     "title": "PLATFORM MODULES",
@@ -85,7 +86,14 @@
     "hidePassword": "Hide password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "back": "Back to home"
+    "back": "Back to home",
+    "demo": {
+      "title": "Want to try VulnTrack?",
+      "description": "Explore the platform without signing up.",
+      "button": "Continue as guest",
+      "submitting": "Connecting...",
+      "notice": "Read-only demo account."
+    }
   },
   "roles": {
     "ADMIN": "Administrator",

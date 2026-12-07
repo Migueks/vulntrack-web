@@ -7,6 +7,7 @@ import {
   LockKeyhole,
   Mail,
   ShieldCheck,
+  LogIn,
 } from "lucide-react";
 
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
@@ -19,6 +20,13 @@ import { useAuth } from "../../context/useAuth";
 
 import styles from "./Login.module.css";
 
+// Credenciales públicas de la cuenta de demostración.
+const DEMO_ACCOUNT = {
+  email: "viewer@vulntrack.demo",
+  password: "VulnTrackDemo2026!",
+  role: "VIEWER",
+};
+
 function Login() {
   const { t } = useTranslation();
 
@@ -30,23 +38,17 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loginMode, setLoginMode] = useState("manual");
 
   // TanStack Query gestiona el envío y los errores del login.
   const loginMutation = useMutation({
     mutationFn: login,
   });
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
+  // Gestiona la autenticación normal y de demostración.
+  const authenticate = async (credentials, destination) => {
     try {
-      await loginMutation.mutateAsync({
-        email: email.trim(),
-        password,
-      });
-
-      // Vuelve a la ruta solicitada antes del login.
-      const destination = location.state?.from?.pathname ?? "/dashboard";
+      await loginMutation.mutateAsync(credentials);
 
       navigate(destination, {
         replace: true,
@@ -54,6 +56,40 @@ function Login() {
     } catch {
       // El error se muestra mediante loginMutation.error.
     }
+  };
+
+  // Inicio de sesión mediante el formulario.
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (loginMutation.isPending) return;
+
+    setLoginMode("manual");
+
+    const destination = location.state?.from?.pathname ?? "/dashboard";
+
+    await authenticate(
+      {
+        email: email.trim(),
+        password,
+      },
+      destination,
+    );
+  };
+
+  // Inicio de sesión automático con la cuenta de demostración.
+  const handleDemoLogin = async () => {
+    if (loginMutation.isPending) return;
+
+    setLoginMode("demo");
+
+    await authenticate(
+      {
+        email: DEMO_ACCOUNT.email,
+        password: DEMO_ACCOUNT.password,
+      },
+      "/dashboard",
+    );
   };
 
   // Traduce los errores HTTP sin mostrar información interna.
@@ -194,7 +230,7 @@ function Login() {
 
             {/* Error de autenticación */}
 
-            {loginMutation.isError && (
+            {loginMutation.isError && loginMode === "manual" && (
               <div className={styles.error} role="alert">
                 {getErrorMessage()}
               </div>
@@ -207,11 +243,60 @@ function Login() {
               className={styles.submit}
               disabled={loginMutation.isPending}
             >
-              {loginMutation.isPending
+              {loginMutation.isPending && loginMode === "manual"
                 ? t("login.submitting")
                 : t("login.submit")}
             </button>
           </form>
+
+          {/* Acceso de demostración */}
+
+          <section className={styles.demoAccess}>
+            <div className={styles.demoHeader}>
+              <ShieldCheck size={19} aria-hidden="true" />
+
+              <h2>{t("login.demo.title")}</h2>
+
+              <span className={styles.demoRole}>{DEMO_ACCOUNT.role}</span>
+            </div>
+
+            <p className={styles.demoDescription}>
+              {t("login.demo.description")}
+            </p>
+
+            <div className={styles.demoCredentials}>
+              <p>
+                <strong>{t("login.email")}:</strong> {DEMO_ACCOUNT.email}
+              </p>
+
+              <p>
+                <strong>{t("login.password")}:</strong> {DEMO_ACCOUNT.password}
+              </p>
+            </div>
+
+            {/* Error de acceso a la demostración */}
+
+            {loginMutation.isError && loginMode === "demo" && (
+              <div className={styles.error} role="alert">
+                {getErrorMessage()}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className={styles.demoButton}
+              onClick={handleDemoLogin}
+              disabled={loginMutation.isPending}
+            >
+              <LogIn size={17} aria-hidden="true" />
+
+              {loginMutation.isPending && loginMode === "demo"
+                ? t("login.demo.submitting")
+                : t("login.demo.button")}
+            </button>
+
+            <p className={styles.demoNotice}>{t("login.demo.notice")}</p>
+          </section>
 
           <Link to="/" className={styles.backLink}>
             <ArrowLeft size={16} aria-hidden="true" />
